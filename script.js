@@ -269,7 +269,9 @@
       if (problems.length) {
         formError.hidden = false;
         formError.textContent = 'Please enter ' + problems.join(' and ') + '.';
-        (name.getAttribute('aria-invalid') ? name : email).focus();
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        formError.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        (name.getAttribute('aria-invalid') ? name : email).focus({ preventScroll: true });
         return;
       }
       formError.hidden = true;
