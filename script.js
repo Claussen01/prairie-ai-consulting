@@ -1,6 +1,8 @@
-/* Prairie AI Consulting: draft site interactions (vanilla JS, no tracking) */
+/* Prairie Built AI: site interactions (vanilla JS, no tracking) */
 (function () {
   'use strict';
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Mobile nav ---------- */
   var toggle = document.querySelector('.nav-toggle');
@@ -33,7 +35,6 @@
 
   /* ---------- Fade-in on scroll ---------- */
   var reveals = document.querySelectorAll('.reveal');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if ('IntersectionObserver' in window && !reduceMotion) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -46,6 +47,120 @@
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- Typing headline ---------- */
+  var typedEl = document.getElementById('typed-text');
+  var phrases = ['the busywork', 'follow-up chase', 'nighttime quotes', 'repeat questions', 'paperwork pile'];
+  if (typedEl && !reduceMotion) {
+    var phraseIndex = 0;
+    var charIndex = phrases[0].length;
+    var deleting = true;
+    function tickType() {
+      var current = phrases[phraseIndex];
+      if (deleting) {
+        charIndex -= 1;
+        typedEl.textContent = current.slice(0, Math.max(charIndex, 0));
+        if (charIndex <= 0) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          setTimeout(tickType, 280);
+          return;
+        }
+        setTimeout(tickType, 38);
+      } else {
+        var next = phrases[phraseIndex];
+        charIndex += 1;
+        typedEl.textContent = next.slice(0, charIndex);
+        if (charIndex >= next.length) {
+          deleting = true;
+          setTimeout(tickType, 1600);
+          return;
+        }
+        setTimeout(tickType, 70);
+      }
+    }
+    setTimeout(tickType, 1400);
+  }
+
+  /* ---------- Animated counters ---------- */
+  function formatCount(value, format) {
+    var n = Math.round(value);
+    if (format === 'comma') return n.toLocaleString('en-US');
+    return String(n);
+  }
+  function animateCounter(el) {
+    var target = Number(el.getAttribute('data-count') || '0');
+    var format = el.getAttribute('data-format');
+    if (reduceMotion) {
+      el.textContent = formatCount(target, format);
+      return;
+    }
+    var start = null;
+    var duration = 1400;
+    function frame(ts) {
+      if (!start) start = ts;
+      var t = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = formatCount(target * eased, format);
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  var counters = document.querySelectorAll('.counter');
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { cio.observe(el); });
+  } else {
+    counters.forEach(animateCounter);
+  }
+
+  /* ---------- 3D tilt cards ---------- */
+  if (!reduceMotion && window.matchMedia('(pointer:fine)').matches) {
+    document.querySelectorAll('.tilt-card').forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width;
+        var y = (e.clientY - rect.top) / rect.height;
+        var rx = (0.5 - y) * 10;
+        var ry = (x - 0.5) * 12;
+        card.style.transform = 'perspective(800px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('mouseleave', function () {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- Busywork calculator ---------- */
+  var hoursInput = document.getElementById('calc-hours');
+  var rateInput = document.getElementById('calc-rate');
+  var hoursOut = document.getElementById('calc-hours-out');
+  var rateOut = document.getElementById('calc-rate-out');
+  var yearHours = document.getElementById('calc-year-hours');
+  var yearDollars = document.getElementById('calc-year-dollars');
+  function updateCalc() {
+    if (!hoursInput || !rateInput) return;
+    var hours = Number(hoursInput.value);
+    var rate = Number(rateInput.value);
+    var yearlyHours = hours * 52;
+    var yearlyDollars = yearlyHours * rate;
+    hoursOut.textContent = hours + (hours === 1 ? ' hour' : ' hours');
+    rateOut.textContent = '$' + rate;
+    yearHours.textContent = yearlyHours.toLocaleString('en-US');
+    yearDollars.textContent = '$' + yearlyDollars.toLocaleString('en-US');
+  }
+  if (hoursInput && rateInput) {
+    hoursInput.addEventListener('input', updateCalc);
+    rateInput.addEventListener('input', updateCalc);
+    updateCalc();
   }
 
   /* ---------- FAQ accordion ---------- */
@@ -73,6 +188,7 @@
     restaurant: { label: 'Restaurant / bar / event venue', short: 'restaurant, bar, and event' },
     retail:     { label: 'Retail', short: 'retail' },
     sales:      { label: 'Sales / advertising', short: 'sales and advertising' },
+    dispensary: { label: 'Dispensary / liquor venue', short: 'dispensary and liquor venue' },
     auto:       { label: 'Auto', short: 'auto' },
     ag:         { label: 'Ag', short: 'ag' },
     other:      { label: 'Other', short: 'small business' }
@@ -87,7 +203,6 @@
   };
   var HEADACHE_ORDER = ['questions', 'followups', 'writing', 'leads', 'records'];
 
-  /* Example ideas only. Qualitative, no numbers or results. */
   var IDEAS = {
     concrete: {
       questions: { title: 'Job-question answer drafts', text: 'An assistant loaded with your services, service area, and common answers drafts replies to questions like "Do you do stamped?" or "When can you pour?" for you to review.' },
@@ -124,6 +239,13 @@
       leads:     { title: 'Prospect directory', text: 'Build and tidy a list of local businesses that fit your ideal customer, with notes for each one before you reach out.' },
       records:   { title: 'Lead tracker', text: 'Keep prospects, last contact, and next steps in one simple tracker you can update as you go.' }
     },
+    dispensary: {
+      questions: { title: 'Hours and policy answer drafts', text: 'Draft replies to common questions about hours, ID checks, pickup, and house policies, using your own rules.' },
+      followups: { title: 'Vendor and account follow-ups', text: 'Keep a simple list of vendor, invoice, and account threads, with follow-up drafts ready for you to review.' },
+      writing:   { title: 'Staff notes and customer emails', text: 'Turn shift notes into draft emails or internal write-ups for you to edit before anything goes out.' },
+      leads:     { title: 'Local partner list', text: 'Build an organized list of nearby businesses and community partners that fit who you serve.' },
+      records:   { title: 'Invoice and transfer log', text: 'Keep invoices, transfers, and follow-up dates in one organized place. Operational support only, not legal advice.' }
+    },
     auto: {
       questions: { title: 'Service question drafts', text: 'Draft answers to common questions about services, scheduling, and what to bring in, based on your shop\'s info.' },
       followups: { title: 'Service reminder drafts', text: 'Draft maintenance reminders and estimate follow-ups for customers, ready for you to review and send.' },
@@ -154,7 +276,7 @@
   var resultsGrid = document.getElementById('results-grid');
   var talkBtn = document.getElementById('talk-btn');
   var resetBtn = document.getElementById('reset-btn');
-  var messageField = document.getElementById('f-message');
+  var timeField = document.getElementById('f-time');
   var currentPicks = null;
 
   function getPicks() {
@@ -179,7 +301,7 @@
     heads.forEach(function (h) {
       var idea = IDEAS[picks.industry][h];
       var li = document.createElement('li');
-      li.className = 'result-card';
+      li.className = 'result-card tilt-card';
       var tag = document.createElement('p');
       tag.className = 'result-tag';
       tag.textContent = HEADACHES[h];
@@ -195,7 +317,7 @@
   }
 
   function buildMessage(picks) {
-    var lines = ['Hi Brandon,', '', 'I tried the "What could AI do for my business?" tool on your site.'];
+    var lines = ['I tried the "What could AI do for my business?" tool on your site.'];
     if (picks && picks.industry) {
       lines.push('', 'My business type: ' + INDUSTRIES[picks.industry].label);
       if (picks.headaches.length) {
@@ -217,13 +339,12 @@
   }
 
   function scrollToEl(el) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
   if (talkBtn) {
     talkBtn.addEventListener('click', function () {
-      messageField.value = buildMessage(currentPicks);
+      timeField.value = buildMessage(currentPicks);
       scrollToEl(document.getElementById('contact'));
       setTimeout(function () { document.getElementById('f-name').focus({ preventScroll: true }); }, 600);
     });
@@ -237,70 +358,93 @@
     });
   }
 
-  /* Package buttons pre-fill the message */
   document.querySelectorAll('[data-package]').forEach(function (a) {
     a.addEventListener('click', function () {
-      if (!messageField.value.trim()) {
-        messageField.value = 'Hi Brandon,\n\nI\'d like to hear more about the ' + a.getAttribute('data-package') + ' package.';
+      if (!timeField.value.trim()) {
+        timeField.value = 'I\'d like to hear more about ' + a.getAttribute('data-package') + '.';
       }
     });
   });
 
-  /* ---------- Contact form (mailto, no backend) ---------- */
-  var CONTACT_EMAIL = 'prairieaiconsulting@gmail.com'; 
+  /* ---------- Contact form: FormSubmit AJAX ---------- */
   var contactForm = document.getElementById('contact-form');
   var formError = document.getElementById('form-error');
-  var fallback = document.getElementById('form-fallback');
-  var fallbackText = document.getElementById('fallback-text');
-  var copyBtn = document.getElementById('copy-btn');
-  var copyStatus = document.getElementById('copy-status');
+  var formSuccess = document.getElementById('form-success');
+  var submitBtn = document.getElementById('contact-submit');
+  var FORMSUBMIT_URL = 'https://formsubmit.co/ajax/brandonclaussen01@gmail.com';
+  var FORM_SUBJECT = 'Prairie Built AI — free audit call request';
 
   if (contactForm) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = document.getElementById('f-name');
       var business = document.getElementById('f-business');
-      var phone = document.getElementById('f-phone');
-      var email = document.getElementById('f-email');
+      var contact = document.getElementById('f-contact');
+      var eating = document.getElementById('f-time');
+      var honey = document.getElementById('f-honey');
+      var fields = [name, business, contact, eating];
       var problems = [];
-      [name, email].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+      fields.forEach(function (el) { el.removeAttribute('aria-invalid'); });
       if (!name.value.trim()) { problems.push('your name'); name.setAttribute('aria-invalid', 'true'); }
-      if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { problems.push('a valid email'); email.setAttribute('aria-invalid', 'true'); }
+      if (!business.value.trim()) { problems.push('your business and town'); business.setAttribute('aria-invalid', 'true'); }
+      if (!contact.value.trim()) { problems.push('your contact info'); contact.setAttribute('aria-invalid', 'true'); }
+      if (!eating.value.trim()) { problems.push("what's eating your time"); eating.setAttribute('aria-invalid', 'true'); }
       if (problems.length) {
+        formSuccess.hidden = true;
         formError.hidden = false;
-        formError.textContent = 'Please enter ' + problems.join(' and ') + '.';
-        (name.getAttribute('aria-invalid') ? name : email).focus();
+        formError.textContent = 'Please enter ' + problems.join(', ') + '.';
+        fields.filter(function (el) { return el.getAttribute('aria-invalid'); })[0].focus();
+        return;
+      }
+      if (honey && honey.value.trim()) {
+        formError.hidden = true;
+        formSuccess.hidden = false;
+        formSuccess.textContent = 'Thanks. I got your note and will follow up to set up the free 20-minute audit call.';
+        contactForm.reset();
         return;
       }
       formError.hidden = true;
+      formSuccess.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
 
-      var subject = 'Website inquiry from ' + name.value.trim() + (business.value.trim() ? ' (' + business.value.trim() + ')' : '');
-      var body = [
-        'Name: ' + name.value.trim(),
-        'Business: ' + (business.value.trim() || '-'),
-        'Phone: ' + (phone.value.trim() || '-'),
-        'Email: ' + email.value.trim(),
-        '',
-        messageField.value.trim() || '(no message)'
-      ].join('\n');
-
-      fallbackText.value = 'To: ' + CONTACT_EMAIL + '\nSubject: ' + subject + '\n\n' + body;
-      fallback.hidden = false;
-      window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    });
-  }
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', function () {
-      fallbackText.select();
-      var done = function () { copyStatus.textContent = 'Copied.'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fallbackText.value).then(done, function () {
-          try { document.execCommand('copy'); done(); } catch (err) { copyStatus.textContent = 'Select the text and copy it.'; }
-        });
-      } else {
-        try { document.execCommand('copy'); done(); } catch (err) { copyStatus.textContent = 'Select the text and copy it.'; }
+      var payload = {
+        name: name.value.trim(),
+        business_town: business.value.trim(),
+        contact_info: contact.value.trim(),
+        eating_your_time: eating.value.trim(),
+        _subject: FORM_SUBJECT,
+        _template: 'table',
+        _captcha: 'false',
+        _honey: ''
+      };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.value.trim())) {
+        payload._replyto = contact.value.trim();
       }
+
+      fetch(FORMSUBMIT_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      }).then(function (result) {
+        if (!result.ok) throw new Error('submit failed');
+        formSuccess.hidden = false;
+        formSuccess.textContent = 'Thanks. I got your note and will follow up to set up the free 20-minute audit call.';
+        contactForm.reset();
+      }).catch(function () {
+        formError.hidden = false;
+        formError.textContent = 'The form could not send just now. Please try again in a minute.';
+      }).then(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Request the free audit call';
+      });
     });
   }
 })();
