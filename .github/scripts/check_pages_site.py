@@ -19,7 +19,7 @@ from pathlib import Path
 SKIP_DIRS = {".git", ".github"}
 DEFAULT_BASE = "https://claussen01.github.io/prairie-ai-consulting/"
 HOMEPAGE_TITLE = (
-    "Prairie AI Consulting | AI assistants for small businesses in southwest Minnesota"
+    "Prairie Built AI | AI assistants for small businesses in southwest Minnesota"
 )
 
 
