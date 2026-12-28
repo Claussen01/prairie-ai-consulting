@@ -51,23 +51,43 @@ a{color:var(--gold)}
   50%{background-position:40% 0%, 20% 40%, 100% 60%}
   100%{background-position:0% 20%, 80% 80%, 0% 40%}
 }
-.sun{position:absolute;top:7%;right:10%;width:180px;height:180px;animation:floatSun 8s ease-in-out infinite}
-.sun-core{position:absolute;inset:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d2,#f0b429 58%,#c98412);box-shadow:0 0 40px rgba(240,180,41,.55)}
-.sun-glow{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(240,180,41,.38),transparent 68%);filter:blur(6px);animation:pulseGlow 5s ease-in-out infinite}
-@keyframes floatSun{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-@keyframes pulseGlow{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.08);opacity:1}}
-.cloud{position:absolute;border-radius:999px;background:rgba(255,255,255,.16);filter:blur(18px)}
-.cloud-a{width:220px;height:70px;top:10%;left:-240px;animation:drift 42s linear infinite}
-.cloud-b{width:160px;height:54px;top:18%;left:-180px;animation:drift 56s linear infinite;animation-delay:-20s;opacity:.7}
-.cloud-c{width:260px;height:78px;top:7%;left:-280px;animation:drift 50s linear infinite;animation-delay:-32s;opacity:.55}
-.cloud-d{width:130px;height:44px;top:24%;left:-150px;animation:drift 64s linear infinite;animation-delay:-10s;opacity:.45}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 320px))}}
-.wheat-row{position:absolute;left:0;right:0;bottom:0;height:170px;display:flex;align-items:flex-end;justify-content:space-around;padding:0 1vw;background:linear-gradient(to top,rgba(12,18,16,.55),transparent)}
-.stalk{position:relative;width:2px;height:var(--h);background:linear-gradient(#e6c56a,#7a6230);border-radius:2px;transform-origin:bottom center;animation:sway 3.6s ease-in-out infinite;animation-delay:var(--d);opacity:.85}
-.stalk::before,.stalk::after{content:"";position:absolute;background:#d7b45a;border-radius:80% 20%}
-.stalk::before{width:5px;height:14px;top:-8px;left:-4px;transform:rotate(-24deg)}
-.stalk::after{width:5px;height:14px;top:-5px;left:1px;transform:rotate(24deg)}
-@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.mesh{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:68px 68px;
+  mask-image:radial-gradient(ellipse 80% 70% at 50% 18%, #000 20%, transparent 78%);
+  opacity:.7;
+}
+.light{position:absolute;border-radius:50%;filter:blur(42px);pointer-events:none}
+.light-a{
+  width:min(46vw,520px);height:min(46vw,520px);
+  top:-8%;right:-6%;
+  background:radial-gradient(circle,rgba(240,180,41,.46),rgba(240,180,41,.08) 46%,transparent 70%);
+  animation:driftLightA 18s ease-in-out infinite;
+}
+.light-b{
+  width:min(42vw,460px);height:min(42vw,460px);
+  bottom:4%;left:-10%;
+  background:radial-gradient(circle,rgba(61,143,104,.42),rgba(47,107,79,.08) 48%,transparent 72%);
+  animation:driftLightB 22s ease-in-out infinite;
+}
+.light-c{
+  width:min(28vw,320px);height:min(28vw,320px);
+  top:38%;right:22%;
+  background:radial-gradient(circle,rgba(150,190,220,.2),transparent 70%);
+  animation:driftLightC 16s ease-in-out infinite;
+}
+.beam{
+  position:absolute;inset:-25%;
+  background:linear-gradient(118deg,transparent 38%,rgba(255,255,255,.055) 50%,transparent 62%);
+  animation:sweep 16s ease-in-out infinite;
+}
+@keyframes driftLightA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-48px,36px) scale(1.08)}}
+@keyframes driftLightB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(54px,-28px) scale(1.06)}}
+@keyframes driftLightC{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+@keyframes sweep{0%,100%{transform:translateX(-8%) rotate(0deg);opacity:.55}50%{transform:translateX(10%) rotate(2deg);opacity:1}}
 
 /* Header */
 .site-header{position:sticky;top:0;z-index:50;background:rgba(12,18,16,.72);backdrop-filter:blur(18px) saturate(1.2);border-bottom:1px solid var(--line)}
@@ -273,7 +293,7 @@ a{color:var(--gold)}
 .contact-copy p{color:#d5ddd4}
 
 /* Footer */
-.site-footer{background:rgba(8,12,10,.88);color:#c5cec4;padding:1.4rem 0 7rem;font-size:.9rem;border-top:1px solid var(--line)}
+.site-footer{background:rgba(8,12,10,.88);color:#c5cec4;padding:1.6rem 0 2rem;font-size:.9rem;border-top:1px solid var(--line)}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .footer-inner p{margin:0}
 .site-footer a{color:var(--gold)}
@@ -290,12 +310,10 @@ a{color:var(--gold)}
   .problems-grid .card,.problems-grid .card:nth-child(4),.problems-grid .card:nth-child(5){grid-column:auto}
   .about-grid,.contact-grid{grid-template-columns:1fr;gap:2rem}
   .nav-toggle{display:flex}
-  .nav-menu{display:none;position:absolute;top:100%;left:calc((100% - 100vw) / 2);right:calc((100% - 100vw) / 2);background:#0c1210;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:.6rem 1.25rem 1rem;box-shadow:0 16px 30px rgba(0,0,0,.35)}
+  .nav-menu{display:none;position:fixed;top:var(--header-h);left:0;right:0;height:calc(100dvh - var(--header-h));background:#0c1210;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:.8rem 1.25rem 1.4rem;box-shadow:0 16px 30px rgba(0,0,0,.35);overflow:auto;z-index:60}
   .nav-menu.is-open{display:flex}
   .nav-menu a{padding:.8rem .6rem;font-size:1.02rem}
   .nav-menu .btn{margin-top:.4rem}
-  .sun{top:18%;right:-18px;width:110px;height:110px;opacity:.9}
-  .sun-core{inset:36px}
 }
 @media (max-width:600px){
   body{font-size:16px}
@@ -305,9 +323,8 @@ a{color:var(--gold)}
   .tool,.calc-card,.metrc-card{padding:1.2rem}
   .hero-actions .btn{width:100%}
   .brand-text{font-size:.98rem}
-  .wheat-row{height:120px}
-  .sun{top:28%;right:-24px;width:92px;height:92px}
-  .sun-core{inset:30px}
+  .light-a{width:240px;height:240px;top:-4%;right:-18%}
+  .light-c{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
