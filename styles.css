@@ -212,8 +212,8 @@ a{color:var(--gold)}
 .work-grid{grid-template-columns:repeat(2,1fr)}
 .work-card{display:flex;flex-direction:column;align-items:flex-start}
 .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:rgba(240,180,41,.12);color:var(--gold);padding:.28rem .55rem;border-radius:7px;margin:0 0 .8rem;border:1px solid rgba(240,180,41,.2)}
-.tag-gold,.card .tag-gold,.package .tag-gold{background:var(--gold);color:#1a1406;border-color:var(--gold)}
 .card .tag{color:var(--gold)}
+.tag-gold,.card .tag.tag-gold,.package .tag.tag-gold{background:var(--gold);color:#1a1406;border-color:var(--gold)}
 .muted{color:var(--muted);font-size:.95rem}
 
 /* Packages */
