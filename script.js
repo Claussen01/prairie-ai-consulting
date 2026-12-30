@@ -1,4 +1,4 @@
-/* Prairie Built AI: site interactions (vanilla JS, no tracking) */
+/* Prairie AI Consulting: site interactions (vanilla JS, no tracking) */
 (function () {
   'use strict';
 
@@ -372,7 +372,7 @@
   var formSuccess = document.getElementById('form-success');
   var submitBtn = document.getElementById('contact-submit');
   var FORMSUBMIT_URL = 'https://formsubmit.co/ajax/brandonclaussen01@gmail.com';
-  var FORM_SUBJECT = 'Prairie Built AI — free audit call request';
+  var FORM_SUBJECT = 'Prairie AI Consulting — free audit call request';
 
   if (contactForm) {
     contactForm.addEventListener('submit', function (e) {
